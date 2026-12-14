@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "kind": "php",
+  "root": "public",
+  "keep": ["storage/", "bootstrap/cache/"],
+  "env": {
+    "generate": ["APP_KEY"],
+    "defaults": { "APP_ENV": "production", "APP_DEBUG": "false" }
+  },
+  "hooks": {
+    "deploy": [
+      "npm install --no-audit --no-fund",
+      "npm run build",
+      "php artisan migrate --force"
+    ]
+  },
+  "cron": [
+    { "name": "scheduler", "schedule": "* * * * *", "command": "php artisan schedule:run" },
+    { "name": "queue", "schedule": "@always", "command": "php artisan queue:work --sleep=3 --tries=3 --max-time=3600" }
+  ]
+}
