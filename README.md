@@ -208,6 +208,26 @@ php artisan test        # full suite
 
 ---
 
-## Roadmap
+## ✅ Phase 8 — Deploy (done)
 
-- **Phase 8** — Deploy.
+- **[`DEPLOYMENT.md`](DEPLOYMENT.md)** — full runbook: server requirements, first-time setup,
+  Google Cloud, queue worker, scheduler, zero-downtime deploys, go-live checklist,
+  error monitoring, backups, and troubleshooting.
+- **`deploy/deploy.sh`** — pull → `composer install --no-dev` → build assets → `migrate --force`
+  → rebuild caches (`optimize`) → `queue:restart` → up.
+- **`deploy/supervisor/mailhub-worker.conf`** — Supervisor program for the queue worker.
+- **`.env.production.example`** — production env template (HTTPS, secure cookies, DB,
+  queue/scheduler).
+- Verified `config:cache` / `route:cache` / `view:cache` / `event:cache` all build cleanly
+  (no closures block optimization).
+
+**All 8 phases complete.** 🎉
+
+---
+
+## Project status
+
+- **74 tests, 216 assertions** — green.
+- Pint — clean. PHPStan/Larastan — configured (advisory in CI; see Phase 7 note).
+- 8/8 phases shipped: foundation → data/security → OAuth → dashboard → mail → sync →
+  hardening → deploy.
