@@ -30,6 +30,8 @@ class GmailAccount extends Model
         'refresh_token',
         'scopes',
         'status',
+        'unread_count',
+        'last_error',
         'last_synced_at',
     ];
 

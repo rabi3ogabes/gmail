@@ -97,11 +97,16 @@
                         </div>
 
                         <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10">
-                            <span class="text-xs text-slate-400 dark:text-slate-500">
+                            <span class="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                                 @if ($account->last_synced_at)
                                     Synced {{ $account->last_synced_at->diffForHumans() }}
                                 @else
                                     Not synced yet
+                                @endif
+                                @if ($account->isConnected() && $account->unread_count)
+                                    <span class="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+                                        {{ $account->unread_count }} unread
+                                    </span>
                                 @endif
                             </span>
 
@@ -112,10 +117,10 @@
                                         Open
                                     </a>
                                 @else
-                                    <span title="Reconnect to use this account"
-                                          class="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600">
-                                        Open
-                                    </span>
+                                    <a href="{{ route('oauth.google.redirect') }}"
+                                       class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-500/10">
+                                        Reconnect
+                                    </a>
                                 @endif
                                 <form method="POST" action="{{ route('accounts.disconnect', $account) }}"
                                       x-data

@@ -105,6 +105,17 @@ class MailboxService
     }
 
     /**
+     * Number of unread messages in the INBOX (single label-get call).
+     */
+    public function unreadCount(GmailAccount $account): int
+    {
+        $service = $this->gmail->gmailFor($account);
+        $label = $service->users_labels->get('me', 'INBOX');
+
+        return (int) ($label->getMessagesUnread() ?? 0);
+    }
+
+    /**
      * Send a message as the account. Returns the sent message id.
      */
     public function send(GmailAccount $account, string $to, string $subject, string $body): string

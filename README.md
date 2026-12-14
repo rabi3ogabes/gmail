@@ -164,8 +164,25 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 6 — Sync, jobs & reliability (done)
+
+- **`SyncGmailAccount`** queued job refreshes each account's profile + **unread count**:
+  - a revoked/expired token flags the account `needs_reauth` and does **not** retry;
+  - a Gmail **quota / rate-limit** error (429, or 403 with a rate-limit reason) is retried
+    with **exponential backoff** (`10s → 30s → 60s → 120s`, 5 tries);
+  - other errors are recorded on the account (`last_error`) and fail the job.
+- **`mail:sync`** command queues a sync for all connected accounts — **scheduled hourly**.
+- **`accounts:verify-tokens`** command proactively detects revoked tokens and flags
+  `needs_reauth` — **scheduled daily** — so the dashboard prompts reconnection before the
+  admin hits an error.
+- Dashboard shows per-account **unread counts** and a **Reconnect** action for accounts
+  that need re-auth.
+
+> Running these in production needs a queue worker and the scheduler (see Phase 8).
+
+---
+
 ## Roadmap
 
-- **Phase 6** — Queued sync, quota backoff, token-expiry detection.
 - **Phase 7** — Hardening, full tests, static analysis, docs.
 - **Phase 8** — Deploy.
