@@ -117,9 +117,25 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 3 — OAuth connect / disconnect (done)
+
+- **Connect:** `GET /oauth/google/redirect` starts Google consent with a random,
+  single-use `state` stored in the session; `GET /oauth/google/callback` validates the
+  state (CSRF), exchanges the code, reads the account profile, and stores the account with
+  an encrypted refresh token.
+- Requires a refresh token (we request `access_type=offline` + `prompt=consent`); handles
+  user denial, invalid state, and missing-token cases with a friendly message.
+- Reconnecting a previously disconnected account restores it in place.
+- **Disconnect:** `DELETE /accounts/{account}` revokes the grant at Google's revoke endpoint
+  (best-effort) then soft-deletes locally, so no token stays in use.
+- Every connect/disconnect is written to the audit log.
+- A functional dashboard lists connected accounts with status pills and Connect/Disconnect
+  (the polished, dark-mode version is Phase 4).
+
+---
+
 ## Roadmap
 
-- **Phase 3** — OAuth connect/disconnect.
 - **Phase 4** — Polished dashboard (light/dark).
 - **Phase 5** — Per-account read / send / search / labels.
 - **Phase 6** — Queued sync, quota backoff, token-expiry detection.

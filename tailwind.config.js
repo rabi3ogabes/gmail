@@ -9,6 +9,14 @@ export default {
         './resources/views/**/*.blade.php',
     ],
 
+    // Status-pill colors are composed at runtime from AccountStatus::color(),
+    // so Tailwind cannot see them in the markup — safelist them explicitly.
+    safelist: [
+        'bg-green-100', 'text-green-800',
+        'bg-amber-100', 'text-amber-800',
+        'bg-gray-100', 'text-gray-800',
+    ],
+
     theme: {
         extend: {
             fontFamily: {
