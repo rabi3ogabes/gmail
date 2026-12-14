@@ -60,7 +60,7 @@ class MailboxService
             'metadataHeaders' => ['From', 'Subject', 'Date'],
         ]);
 
-        $payload = json_decode(json_encode($msg->getPayload()->toSimpleObject()), true) ?: [];
+        $payload = self::payloadToArray($msg->getPayload());
         $headers = self::parseHeaders($payload['headers'] ?? []);
         $labelIds = $msg->getLabelIds() ?? [];
 
@@ -86,7 +86,7 @@ class MailboxService
         $service = $this->gmail->gmailFor($account);
         $msg = $service->users_messages->get('me', $id, ['format' => 'full']);
 
-        $payload = json_decode(json_encode($msg->getPayload()->toSimpleObject()), true) ?: [];
+        $payload = self::payloadToArray($msg->getPayload());
         $headers = self::parseHeaders($payload['headers'] ?? []);
         $body = self::decodeBody($payload);
 
@@ -168,6 +168,22 @@ class MailboxService
     }
 
     // --- Pure helpers (unit-testable) ------------------------------------
+
+    /**
+     * Normalize a Gmail MessagePart (or null) to a plain array.
+     *
+     * @return array<string, mixed>
+     */
+    public static function payloadToArray(mixed $payload): array
+    {
+        if ($payload === null) {
+            return [];
+        }
+
+        $json = json_encode($payload->toSimpleObject());
+
+        return is_string($json) ? (json_decode($json, true) ?: []) : [];
+    }
 
     /**
      * Map Gmail header pairs to a lowercase-keyed array.

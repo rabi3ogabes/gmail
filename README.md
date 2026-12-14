@@ -182,7 +182,32 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 7 — Quality, hardening & docs (done)
+
+**Security**
+- Encrypted tokens at rest; `refresh_token` hidden from array/JSON and never rendered
+  (covered by tests).
+- Baseline **security headers** on every response (`X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+  `X-Permitted-Cross-Domain-Policies`) via `SecurityHeaders` middleware.
+- Email HTML is rendered in a **sandboxed iframe** (no scripts/same-origin).
+- CSRF on all state-changing routes; every app route behind `auth`.
+- HTTPS enforced in production (`URL::forceScheme('https')`); set
+  `SESSION_SECURE_COOKIE=true` behind TLS.
+- OAuth `state` is single-use and verified.
+
+**Quality / CI** (`.github/workflows/tests.yml`)
+- **Tests** job (PHP 8.3 / 8.4) runs the full suite.
+- **Pint** job enforces code style (`./vendor/bin/pint --test`).
+- **PHPStan** job (Larastan, `phpstan.neon`) runs static analysis — currently advisory
+  (`continue-on-error`) until the first full pass is triaged, then flip it to blocking.
+- Convenience scripts: `composer test`, `composer lint`, `composer analyse`.
+
+> Note: this sandbox can't download the PHPStan phar, so the static-analysis job was wired
+> into CI but not executed locally; run `composer analyse` on your machine to triage it.
+
+---
+
 ## Roadmap
 
-- **Phase 7** — Hardening, full tests, static analysis, docs.
 - **Phase 8** — Deploy.
