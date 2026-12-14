@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GmailAccountController;
 use App\Http\Controllers\GoogleOAuthController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,15 @@ Route::middleware('auth')->group(function () {
     // Connected accounts
     Route::delete('/accounts/{account}', [GmailAccountController::class, 'destroy'])
         ->name('accounts.disconnect');
+
+    // Per-account mailbox
+    Route::prefix('accounts/{account}')->name('accounts.mail.')->group(function () {
+        Route::get('/mail', [MailController::class, 'index'])->name('index');
+        Route::get('/mail/compose', [MailController::class, 'create'])->name('create');
+        Route::post('/mail', [MailController::class, 'store'])->name('store');
+        Route::get('/mail/{message}', [MailController::class, 'show'])->name('show');
+        Route::patch('/mail/{message}/labels', [MailController::class, 'updateLabels'])->name('labels');
+    });
 });
 
 require __DIR__.'/auth.php';

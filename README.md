@@ -147,9 +147,25 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 5 — Per-account mail features (done)
+
+- **Inbox** — paginated message list (sender, subject, snippet, date, unread indicator)
+  with a **Load more** cursor.
+- **Read** — full message view; email HTML is rendered inside a **sandboxed iframe**
+  (no scripts, no same-origin) to neutralize malicious email markup; plain-text fallback.
+- **Compose & send** — validated form, sends as the selected account via the Gmail API
+  (RFC-2822 + base64url), audit-logged as `mail.sent`.
+- **Search** — Gmail query syntax passthrough (e.g. `from:boss is:unread`).
+- **Labels** — list user labels, apply/remove on a message.
+- **Resilience** — accounts in `needs_reauth`, and any mid-request token failure, redirect
+  to the dashboard with a clear reconnect message instead of erroring.
+- `MailboxService` keeps its parsing/encoding as pure static helpers, unit-tested without
+  the network; controllers are feature-tested with the service mocked.
+
+---
+
 ## Roadmap
 
-- **Phase 5** — Per-account read / send / search / labels.
 - **Phase 6** — Queued sync, quota backoff, token-expiry detection.
 - **Phase 7** — Hardening, full tests, static analysis, docs.
 - **Phase 8** — Deploy.

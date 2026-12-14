@@ -106,10 +106,17 @@
                             </span>
 
                             <div class="flex items-center gap-1.5">
-                                <button type="button" disabled title="Available in Phase 5"
-                                        class="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 dark:text-slate-600">
-                                    Open
-                                </button>
+                                @if ($account->isConnected())
+                                    <a href="{{ route('accounts.mail.index', $account) }}"
+                                       class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10">
+                                        Open
+                                    </a>
+                                @else
+                                    <span title="Reconnect to use this account"
+                                          class="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 dark:text-slate-600">
+                                        Open
+                                    </span>
+                                @endif
                                 <form method="POST" action="{{ route('accounts.disconnect', $account) }}"
                                       x-data
                                       @submit.prevent="if (confirm('Disconnect {{ $account->email }}?')) $el.submit()">
