@@ -1,0 +1,112 @@
+# MailHub — Multi-Gmail Account Manager
+
+Manage many Gmail accounts you own or are authorized to manage, from one place,
+using Google's official **OAuth 2.0 + Gmail API**.
+
+> **Security model:** MailHub never stores or replays Gmail session cookies.
+> Each account authorizes once through Google's consent screen and the app stores
+> only an **encrypted refresh token**. This is the sanctioned, durable, secure way
+> to get one-click access per account.
+
+This repository is built in phases (see `../MailHub-Build-Prompt.md`).
+
+---
+
+## ✅ Phase 1 — Foundation & Architecture (done)
+
+- Laravel 13 application (PHP 8.3+).
+- Single-admin authentication via Laravel Breeze (Blade). **Public self-registration
+  is disabled** — admins are provisioned by the seeder/command.
+- Audit log: the `actions` table records every meaningful action (login/logout now,
+  account connect/disconnect and mail actions in later phases). No secrets are logged.
+- SQLite for local development (zero-config). MySQL/PostgreSQL for production.
+- Pest/PHPUnit test suite, all green. Pint formatting.
+
+### Routes verified
+| Route | Result |
+|-------|--------|
+| `/` | `200` landing page |
+| `/login` | `200` |
+| `/register` | `404` (intentionally disabled) |
+| `/dashboard` | `302 → /login` when unauthenticated |
+
+---
+
+## Local setup
+
+```bash
+# 1. Install dependencies
+composer install
+npm install && npm run build
+
+# 2. Environment
+cp .env.example .env
+php artisan key:generate
+
+# 3. Database (SQLite by default)
+touch database/database.sqlite
+php artisan migrate
+
+# 4. Create the admin account (reads ADMIN_* from .env)
+php artisan db:seed
+
+# 5. Run
+php artisan serve
+```
+
+Default admin (change before any shared use): `admin@mailhub.test` / `password`.
+
+### Environment keys
+
+```env
+# Single admin account (used by the seeder)
+ADMIN_NAME="MailHub Admin"
+ADMIN_EMAIL=admin@mailhub.test
+ADMIN_PASSWORD=change-me
+
+# Google OAuth (used from Phase 3)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI="${APP_URL}/oauth/google/callback"
+```
+
+### Switching to MySQL / PostgreSQL
+
+Set `DB_CONNECTION=mysql` (or `pgsql`) and the usual `DB_HOST`, `DB_PORT`,
+`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, then re-run `php artisan migrate`.
+
+---
+
+## Tests & quality
+
+```bash
+php artisan test        # full suite
+./vendor/bin/pint       # format
+```
+
+---
+
+## Google Cloud setup (needed from Phase 3)
+
+1. Create a project in Google Cloud Console and **enable the Gmail API**.
+2. Configure the **OAuth consent screen** (External). Add your account(s) as
+   **test users** while unverified.
+3. Create an **OAuth 2.0 Client ID** (Web application) and add the redirect URI
+   matching `GOOGLE_REDIRECT_URI`.
+4. Copy the client ID and secret into `.env`.
+
+> Gmail scopes are **restricted**: in testing mode you can connect a limited list
+> of test accounts freely. Connecting many accounts in production requires Google's
+> OAuth verification (and possibly a security assessment). Build in testing mode first.
+
+---
+
+## Roadmap
+
+- **Phase 2** — `gmail_accounts` table, encrypted token storage, `GmailService`.
+- **Phase 3** — OAuth connect/disconnect.
+- **Phase 4** — Polished dashboard (light/dark).
+- **Phase 5** — Per-account read / send / search / labels.
+- **Phase 6** — Queued sync, quota backoff, token-expiry detection.
+- **Phase 7** — Hardening, full tests, static analysis, docs.
+- **Phase 8** — Deploy.
