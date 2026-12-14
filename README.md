@@ -101,9 +101,24 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 2 — Data model & security core (done)
+
+- `gmail_accounts` table: `label`, `email` (unique), `google_user_id`, `avatar_url`,
+  `refresh_token` (**encrypted at rest**), `scopes` (json), `status` enum, `last_synced_at`,
+  soft deletes.
+- `GmailAccount` model: `encrypted` cast on the token, `status` cast to `AccountStatus`
+  enum, `refresh_token` hidden from array/JSON.
+- `GoogleClientFactory` → `GoogleTokenManager` → `GmailService` service layer.
+  Access tokens are fetched on demand, cached in-memory only, never persisted. A rejected
+  refresh token marks the account `needs_reauth` and throws `TokenRefreshException`.
+- `config/google.php` holds the OAuth scopes, redirect and revoke endpoints.
+- Tests prove encryption-at-rest, token hiding, enum casting, token refresh + caching,
+  and the needs-reauth failure path.
+
+---
+
 ## Roadmap
 
-- **Phase 2** — `gmail_accounts` table, encrypted token storage, `GmailService`.
 - **Phase 3** — OAuth connect/disconnect.
 - **Phase 4** — Polished dashboard (light/dark).
 - **Phase 5** — Per-account read / send / search / labels.
