@@ -134,9 +134,21 @@ php artisan test        # full suite
 
 ---
 
+## ✅ Phase 4 — Polished dashboard (done)
+
+- Refined, premium admin shell with a **brand mark**, sticky translucent nav, and a user menu.
+- **Light & dark mode** with a toggle that persists to `localStorage` and is applied before
+  paint (no flash of the wrong theme).
+- **KPI cards** (total / connected / needs re-auth), **live client-side search** (Alpine),
+  responsive **account cards** with avatars, status pills, last-synced time, and actions.
+- Empty state, auto-dismissing **toasts** for flash messages, soft shadows, rounded cards.
+- Status-pill utilities live on the `AccountStatus` enum and are safelisted for Tailwind.
+- Verified visually in both themes with zero console errors; full suite still green.
+
+---
+
 ## Roadmap
 
-- **Phase 4** — Polished dashboard (light/dark).
 - **Phase 5** — Per-account read / send / search / labels.
 - **Phase 6** — Queued sync, quota backoff, token-expiry detection.
 - **Phase 7** — Hardening, full tests, static analysis, docs.
